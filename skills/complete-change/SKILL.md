@@ -6,7 +6,7 @@ description: Finish a feature or task properly - every touched repo's suites, a 
 Finish a change in a tn-layer project. Its component repos are released one by one as their slices are done (see
 "Releasing a repo"); the change is not done, and is not archived as done, until every suite that
 could have been affected is green on the final code, and that includes the change's acceptance scenarios: the smoke scenarios
-plus every scenario of the capabilities it touched and of those its shared screen elements and app helpers reach, on every platform, a platform whose app the change cannot alter running only the smoke scenarios (the acceptance standard, `standards/acceptance/README.md`,
+plus every scenario of the capabilities it touched and of those its shared screen elements and app helpers reach, on every platform the change can reach, a platform it reaches only through the back end running only the smoke scenarios and one it cannot reach at all running none (the acceptance standard, `standards/acceptance/README.md`,
 "What finishes a change"). The full acceptance suites run only when the user asks for them for this change; the nightly run covers
 the rest. This skill is the order to do it in; it does not replace judgment. Stop and tell the
 user when something fails and the cause is not clear.
@@ -62,7 +62,7 @@ step 3 is never skipped. A project with no nightly run of its full suites says s
    - Do not archive a change with unfinished tasks without the user's say-so.
 
 6. **Run the change's acceptance scenarios on the final code**: the smoke scenarios and every scenario of the capabilities the change
-   touched, plus those its shared screen elements and app helpers reach (see "Reach beyond the touched capabilities"), on every platform the project has (one whose app the change cannot alter runs only the smoke scenarios; the project's finishing document says which repos reach each app), without the scenarios that take the environment down (outages run nightly), against the
+   touched, plus those its shared screen elements and app helpers reach (see "Reach beyond the touched capabilities"), on every platform the change can reach (one it reaches only through the back end runs only the smoke scenarios, and one it cannot reach at all, such as Android for a change to the web app alone, runs none; the project's finishing document says which repos reach each app), without the scenarios that take the environment down (outages run nightly), against the
    released versions of every touched repo (images built from the released checkouts, or the released images). Note anything the run needs first (registry logins, a JDK, an emulator). Long runs
    are normal: start early, let them finish, and do not stop or narrow one to finish sooner without the user saying so.
    Say plainly what ran and that the rest of the suites is left to the nightly run. Run the full suites only when the user asks.
@@ -123,7 +123,8 @@ tests are then what it is released on, and the smoke run checks its wiring into 
 4. Wait for the repo's CI to release (the session's watchers, not a polling loop), then pull the release commit. Renovate may
    have moved a dependency in the meantime: rebase over it, do not fight it. Stop at the first CI failure.
 5. Run the project's smoke scenarios against the release, with every other component at its current release: web for a
-   service or BFF, every platform for an app or front end. One release and one smoke run at a time (acceptance needs a quiet
+   service or BFF, every platform for a shared app package, and only its own platform for one platform's front end (a web app's
+   release runs no Android smoke, a mobile app's no web smoke). One release and one smoke run at a time (acceptance needs a quiet
    machine). A red smoke run stops the chain; triage it as in step 7 and fix it with another release, never by rolling back.
 
 9. **Tear down and report.** Remove kept test environments and stop emulators or servers you started. Then report
