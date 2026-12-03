@@ -31,7 +31,8 @@ input, use the change in flight in this conversation if there is one, else the m
    - the Expo QR: link the Expo Terminal tab (`[expo <change>](#terminal/<tab_id>)`), where the code is drawn, and give the `exp://`
      address, which Expo Go also opens if typed;
    - which data it runs on, and how to sign in (where the passcodes are) and the admin console URL;
-   - that `/tn:restart-local <what>` restarts part of it and `/tn:stop-local` stops it.
+   - that `/tn:passcodes-local` shows sign-in passcodes, `/tn:logs-local [filters]` tails the logs, `/tn:restart-local <what>` restarts
+     part of it and `/tn:stop-local` stops it.
    Open the web URL in the built-in browser (`preview_start` with `url`) so it is there to look at.
 
 ## Guardrails
