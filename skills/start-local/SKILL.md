@@ -8,7 +8,9 @@ The project's own `docs/running-locally.md`, in its spec home repo (the `*-platf
 `X:\Projects\okayat\okayat-platform\docs\running-locally.md`), holds every command, port and address; read it first and follow it
 rather than anything remembered. If it doesn't exist, say so and stop: write one with the user before guessing.
 
-**Input** (optional): a change name, or "main". With a change name, the web and mobile apps run from that change's worktrees
+**Input** (optional): a change name, or "main"; and/or "ide data" (or "IDE's database") to run the platform on the data the user's
+IDE-run services use, where the doc offers that (it says how; otherwise say it doesn't and go on with the default). Say which data it is
+on when handing over. With a change name, the web and mobile apps run from that change's worktrees
 (`_worktrees/web-<change>`, `_worktrees/mobile-<change>`) where they exist, else from the main checkouts; say which for each. With no
 input, use the change in flight in this conversation if there is one, else the main checkouts.
 
@@ -28,7 +30,7 @@ input, use the change in flight in this conversation if there is one, else the m
    - the web URL, as a link, and the platform's own web app URL beside it if they differ (the image is the main checkout, as last built);
    - the Expo QR: link the Expo Terminal tab (`[expo <change>](#terminal/<tab_id>)`), where the code is drawn, and give the `exp://`
      address, which Expo Go also opens if typed;
-   - how to sign in (where the passcodes are) and the admin console URL;
+   - which data it runs on, and how to sign in (where the passcodes are) and the admin console URL;
    - that `/tn:restart-local <what>` restarts part of it and `/tn:stop-local` stops it.
    Open the web URL in the built-in browser (`preview_start` with `url`) so it is there to look at.
 
