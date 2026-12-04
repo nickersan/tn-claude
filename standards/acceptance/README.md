@@ -8,13 +8,13 @@ suite drives.
 ## What finishes a change
 
 - **A change finishes on its own scenarios, not the whole suite.** The bar is the smoke scenarios plus every scenario of the
-  capabilities the change touched, on every platform the suite drives, run on the final code. The full suite runs only when the
-  user asks for it for that change. (The user's rule since 2026-11-11: a full web and Android run took hours per change and found
-  nothing the change's own scenarios did not.)
+  capabilities the change touched, on every platform the suite drives, run on the final code; a change to one front end alone runs
+  fewer (below). The full suite runs only when the user asks for it for that change. (The user's rule since 2026-11-11: a full web
+  and Android run took hours per change and found nothing the change's own scenarios did not.)
 - **A platform the change cannot reach runs nothing; one it reaches only through the back end runs only the smoke scenarios.** Where
   the steps are written once for every platform and the platforms' apps share one back end:
-  - a change to a repo a platform's app is built from or renders (its screens' state, its client) runs the touched capabilities on
-    that platform;
+  - a change to a repo both platforms' apps are built from (their shared screens' state, their client) runs the touched capabilities
+    on each;
   - a back-end change (a service, a BFF, deployment config) reaches every platform: the touched capabilities on one, and only the smoke
     scenarios on the others;
   - a change to one platform's app alone (its web front end, its mobile app, and the web front end's own server config) cannot reach
@@ -22,20 +22,25 @@ suite drives.
   The project's finishing document lists which repos reach each platform, and the nightly runs the rest. (The user's rules since
   2026-11-28, an Android scenario taking about seven times a web one and a back-end change showing the same on both; and since
   2026-12-02, after Android smoke ran for a change to the web app's nginx alone, which the mobile app never goes through.)
-- **A change to shared screen chrome reaches beyond its own capabilities.** When a change alters a screen element other capabilities
-  also use (a menu, a header, a form field, a list's layout) or edits a shared app helper of the suite, its scenarios also include
-  every capability whose steps reach that element or helper, on every platform, run before the front end is released. They are found
-  from the runs, not guessed: the suite records which helpers each capability calls, and the project's tool (its finishing document
-  names it) lists those a change's helpers and changed elements reach. Where the tool cannot narrow it (nothing recorded yet), the
-  full suite on every platform is the bar. (The nightly found this gap four times: OK AT 11-12, 11-13, 11-21, 11-23, each a UI change
-  released green on its own capabilities that broke scenarios of others using the same element.)
+- **A change to one front end alone finishes on smoke, its own scenarios and representative ones.** A change to a single platform's
+  app (its screens, or the suite's helpers for that platform) runs on that platform the smoke scenarios, the scenarios it added or
+  changed, and a few representative scenarios through every helper it changed, not every scenario of the capabilities it touched.
+  A screen element other capabilities also use (a menu, a header, a form field, a list's layout) breaks for every caller if it breaks
+  for one, so one or two scenarios per path through it show it, run before the front end is released. They are found from the runs,
+  not guessed: the suite records which helpers each scenario calls, and the project's tool (its finishing document names it) picks the
+  fewest scenarios that go through every changed helper and those locating the elements the app actually changed (not ones that only
+  sit on the changed screen). A helper with no scenario-level record brings its capabilities in full; with nothing recorded at all,
+  the full suite on that platform is the bar. The nightly is the full backstop. (The nightly found the reach gap four times: OK AT
+  11-12, 11-13, 11-21, 11-23, each a UI change released green on its own capabilities that broke scenarios of others using the same
+  element. The user's rule since 2026-12-04 narrows it to representative scenarios, after a mobile-only layout change pulled in 84
+  Android scenarios of the ~576 its reach offered, one of which checked the change.)
 - **The full suite runs every night.** A scheduled run of the whole suite on every platform, from the checkouts as they are, catches
   what a change's scenarios could not see, and names the commits that could have caused each new break. Read its report at the
   start of a session. A project without a nightly run says so, and its changes finish on the full suite until it has one.
 - **Scenarios that take the environment down run only at night.** Outage scenarios (a service stopped mid-scenario) disturb
   everything around them; a change's run leaves them out, even where they are tagged with a touched capability.
-- **Say what was left to the nightly run.** A finish reports which capabilities' scenarios ran on which platforms, and that the
-  rest of the suite is the nightly run's. "Green" is only for what ran.
+- **Say what was left to the nightly run.** A finish reports which scenarios ran on which platforms (by capability, or for a
+  front-end change by scenario, with how many its reach left), and that the rest of the suite is the nightly run's. "Green" is only for what ran.
 
 ## A failing run is a finding, and a restarted run teaches nothing
 
