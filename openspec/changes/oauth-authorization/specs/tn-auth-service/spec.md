@@ -179,6 +179,23 @@ accepted only from the session's own client.
 - **WHEN** a refresh token of one client's session is presented by another client
 - **THEN** the system refuses it
 
+### Requirement: Sign-in sessions without an audience or client id gain the configured defaults
+The system SHALL, when a default audience or client id is configured, give them at refresh to a sign-in session that has neither and
+was not started from a code, and keep them on the session, so its tokens carry them from then on. A client's session, or one with its own
+audience or client id, SHALL be left as it is. With no defaults configured, nothing SHALL change.
+
+#### Scenario: A sign-in session gains the defaults at refresh
+- **WHEN** defaults are configured and a sign-in session issued with no audience and no client id is refreshed
+- **THEN** that access token and every later one has the default `aud` and `client_id`, and the refresh tokens have the `client_id`
+
+#### Scenario: A client's session keeps its own values
+- **WHEN** defaults are configured and a session started from a code is refreshed
+- **THEN** its tokens keep the client's `client_id` and the resource as `aud`
+
+#### Scenario: No defaults, no change
+- **WHEN** no defaults are configured and a sign-in session with no audience and no client id is refreshed
+- **THEN** its access tokens have no `aud` and no `client_id`
+
 ### Requirement: A subject's clients can be listed and revoked
 The system SHALL list a subject's clients: each client id with a live session of theirs, its name, the scopes and when it was first
 connected. It SHALL end every session of a subject with one client on request and say how many ended. Ending a subject's other sessions,
