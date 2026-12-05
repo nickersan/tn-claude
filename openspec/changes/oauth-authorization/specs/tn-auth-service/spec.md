@@ -97,13 +97,24 @@ fetched over plain HTTP from any address, for local and test environments only.
 ### Requirement: An authorization request is checked and held briefly
 The system SHALL start an authorization only for a resolved client, a redirect URI the client's document lists, and a PKCE `S256` challenge.
 It SHALL hold the request (client, redirect URI, challenge, requested scopes, resource) under an unguessable id for a short time and give
-back the client's name with it. A redirect URI SHALL match exactly, except that the port of a plain `http` loopback URI (`127.0.0.1`,
-`[::1]` or `localhost`) MAY differ from the listed one, and a listed loopback URI without a port SHALL match any port. Its scheme, host, path
-and query SHALL still match, it SHALL NOT have user info, and no redirect URI SHALL have a fragment.
+back the client's name with it. A redirect URI SHALL match exactly, apart from a loopback URI's port, and SHALL NOT have a fragment.
 
 #### Scenario: An unlisted redirect URI is refused
 - **WHEN** a caller starts an authorization with a redirect URI the client's document does not list
 - **THEN** the system refuses it and holds no request
+
+#### Scenario: A plain or missing challenge is refused
+- **WHEN** a caller starts an authorization with a `plain` code challenge, or none
+- **THEN** the system refuses it
+
+#### Scenario: An expired request cannot be approved
+- **WHEN** a caller approves a request after it has expired
+- **THEN** the system refuses it and issues no code
+
+### Requirement: A loopback redirect may use any port
+The system SHALL let the port of a plain `http` loopback redirect URI (`127.0.0.1`, `[::1]` or `localhost`) differ from the listed one, and
+SHALL match a listed loopback URI without a port to any port. Scheme, host, path and query SHALL still match, and it SHALL NOT have user
+info.
 
 #### Scenario: A loopback redirect on another port is accepted
 - **WHEN** a client lists `http://127.0.0.1/callback` and asks for `http://127.0.0.1:53712/callback`
@@ -120,14 +131,6 @@ and query SHALL still match, it SHALL NOT have user info, and no redirect URI SH
 #### Scenario: An HTTPS localhost redirect on another port is refused
 - **WHEN** a client lists `https://localhost/callback` and asks for `https://localhost:53712/callback`
 - **THEN** the system refuses it and holds no request
-
-#### Scenario: A plain or missing challenge is refused
-- **WHEN** a caller starts an authorization with a `plain` code challenge, or none
-- **THEN** the system refuses it
-
-#### Scenario: An expired request cannot be approved
-- **WHEN** a caller approves a request after it has expired
-- **THEN** the system refuses it and issues no code
 
 ### Requirement: Approving a request gives a single-use code
 The system SHALL, when a caller approves a held request for a subject with the scopes it says were approved, issue a code bound to the
