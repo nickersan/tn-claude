@@ -103,6 +103,14 @@ capabilities:
       generate-tokens takes {subject, roles?}
     status: active
     spec: openspec/specs/tn-auth-service/spec.md
+    requested_changes:
+      - by: okayat third-party-oauth (2026-12-05)
+        change: openspec/changes/oauth-authorization
+        summary: >-
+          The OAuth 2.1 authorization-code mechanics a project's BFF composes into an authorization server for public clients: clients
+          from Client ID Metadata Documents, held authorization requests, single-use codes bound to PKCE S256 and the resource, sessions
+          bound to a client with `client_id`, `scope` and `aud` (never `roles`), list and revoke by client, optional `audience` and
+          `client_id` on generate-tokens, and a JWKS with `kid` on every token. Internal only; the project owns the public endpoints.
 
   - id: tn-user-service
     kind: service
@@ -173,6 +181,13 @@ capabilities:
           Every log line carries the action (W3C trace id, continued and sent on), who it is for (`user.id` from a verified token,
           `session.id`, `client.name`, as baggage; an edge discards an incoming `user.id`) and its source (`service.name`, `service.version`).
           Propagation only, no spans exported.
+      - by: okayat third-party-oauth (2026-12-05)
+        change: openspec/changes/oauth-authorization
+        summary: >-
+          A standards-based, configured AccessTokenVerifier, so a project can swap tn-auth-service for a hosted authorization server
+          (Auth0, Okta) by configuration: keys from a JWKS URI or the issuer's metadata, accepted audiences, `token_use` checked only
+          when present, scopes (`scope` or `scp`), client id (`client_id`, `azp`, `cid`), configurable member and roles claims. The
+          existing constructor is unchanged.
 
   - id: tn-client-feign
     kind: library
