@@ -55,7 +55,7 @@ SHALL get the same tokens as before they existed.
 
 #### Scenario: An audience and client id are carried through refresh
 - **WHEN** a caller issues a session with an audience and a client id, and it is refreshed
-- **THEN** every access token of the session has that `aud` and `client_id`, and the refresh token has neither
+- **THEN** every access token of the session has that `aud` and `client_id`, and the refresh token has no `aud`
 
 #### Scenario: Nothing new asked, nothing new issued
 - **WHEN** a caller issues a session with no audience and no client id
