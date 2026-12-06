@@ -100,14 +100,17 @@ capabilities:
       client, and revoking a session ends the client sessions it approved. Every token carries a `kid`, and
       the keys are published at /v1/keys. generate-tokens takes an optional `audience` and `client_id`;
       `tn.auth-service.token.default-audience` and `default-client-id` (1.8.1) give them at refresh to
-      sessions issued without. Internal only: the project owns the public endpoints.
+      sessions issued without. From 1.9.0 revoke-tokens takes an optional `clientId` and then revokes only a
+      refresh token issued to that client (a live session must also pass the refresh test of its client), and
+      authorization requests are logged by `authorizationRequestRef`, a 12-character SHA-256 fingerprint, never
+      the id. Internal only: the project owns the public endpoints.
       Supersedes tn-oauth-service (deprecated, same
       code under the `com.tn.oauthservice` package / `pilch.oauth-service.*`
       properties).
     repo: tn-auth-service
     api: >-
       POST /v1/actions/generate-tokens, POST /v1/actions/refresh-tokens,
-      POST /v1/actions/revoke-tokens, POST /v1/actions/revoke-other-tokens
+      POST /v1/actions/revoke-tokens ({refreshToken, clientId?}), POST /v1/actions/revoke-other-tokens
       ({subject, refreshToken} -> {revoked}), POST /v1/actions/revoke-all-tokens ({subject} -> {revoked});
       generate-tokens takes {subject, roles?, audience?, clientId?};
       POST /v1/actions/start-authorization, GET /v1/authorization-requests/{id},
@@ -116,13 +119,6 @@ capabilities:
       GET /v1/keys (JWKS)
     status: active
     spec: openspec/specs/tn-auth-service/spec.md
-    requested_changes:
-      - by: okayat oauth-hardening (2026-12-06)
-        change: openspec/changes/oauth-revoke-by-client
-        summary: >-
-          `revoke-tokens` takes an optional `clientId` and then revokes only a refresh token issued to that client, so a project's
-          RFC 7009 endpoint can tie revocation to the caller. Authorization requests are logged by a 12-character SHA-256 fingerprint
-          (`authorizationRequestRef`), since the log mask hides the id itself.
   - id: tn-user-service
     kind: service
     summary: >-

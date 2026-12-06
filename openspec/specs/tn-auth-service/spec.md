@@ -203,6 +203,19 @@ Anything that is not a genuine refresh token SHALL be rejected and end no sessio
   verification, or a malformed token to revoke a session
 - **THEN** the system rejects the request and ends no session
 
+### Requirement: A client can revoke only its own sessions
+A caller MAY name a client id when revoking a refresh token; the token SHALL then be one issued to a session of that client, and any
+other token, including one of a session with no client, SHALL be rejected and end no session. A project's RFC 7009 endpoint names the
+calling client, so one client holding another's token cannot end its session.
+
+#### Scenario: A client revokes its own session
+- **WHEN** a caller revokes a client session's refresh token naming that session's client
+- **THEN** the session ends and cannot refresh
+
+#### Scenario: Another client cannot revoke a client's session
+- **WHEN** a caller revokes a refresh token naming a client other than the session's, or naming a client for a session with no client
+- **THEN** the system rejects the request and the session still refreshes
+
 ### Requirement: Revoking a session ends the clients it approved
 The system SHALL end, with a revoked session, every client session that session approved. A client approved from another of the
 subject's sessions SHALL be unaffected.
@@ -473,3 +486,11 @@ token it signs.
 #### Scenario: A token's key is in the published set
 - **WHEN** the system issues a token
 - **THEN** its header's `kid` names a key in the published set that verifies it
+
+### Requirement: Authorization requests are logged by fingerprint
+The system SHALL name an authorization request on its log lines by a fingerprint, `authorizationRequestRef`: the first 12 characters of the
+unpadded base64url SHA-256 of the request id. It SHALL NOT log the request id itself.
+
+#### Scenario: A request is followed in the logs by fingerprint
+- **WHEN** an authorization request is started and then approved or denied, and its code exchanged
+- **THEN** each of those log lines carries the same `authorizationRequestRef`, and none contains the request id
