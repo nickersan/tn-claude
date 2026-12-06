@@ -116,6 +116,13 @@ capabilities:
       GET /v1/keys (JWKS)
     status: active
     spec: openspec/specs/tn-auth-service/spec.md
+    requested_changes:
+      - by: okayat oauth-hardening (2026-12-06)
+        change: openspec/changes/oauth-revoke-by-client
+        summary: >-
+          `revoke-tokens` takes an optional `clientId` and then revokes only a refresh token issued to that client, so a project's
+          RFC 7009 endpoint can tie revocation to the caller. Authorization requests are logged by a 12-character SHA-256 fingerprint
+          (`authorizationRequestRef`), since the log mask hides the id itself.
   - id: tn-user-service
     kind: service
     summary: >-
