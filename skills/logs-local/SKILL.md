@@ -10,6 +10,7 @@ read its "Logs" section and follow it.
 - a service, loosely ("bff", "spot") → its deployment name; ask if a word matches several or none;
 - a level ("errors", "warnings and up") → the lowest level to show;
 - a member or session id, an action (trace) id;
+- an OAuth authorization request (a consent URL, or its request id) → its `authorizationRequestRef`, as below;
 - how far back ("last 10 minutes") → where to start; default from now on.
 
 ## Steps
@@ -22,3 +23,16 @@ read its "Logs" section and follow it.
    user asked a question about the logs (why did X fail), read further and answer it from what the lines say, quoting the relevant ones.
 
 Stopping is the user's Ctrl-C in the tab, or `stop_terminal_tab` when they ask.
+
+## Following an authorization request
+
+tn-auth-service never logs an authorization request's id: holding it is enough to approve the request, so it is masked (`****`)
+wherever it would appear. Every line about the request (started, read, approved, denied, not open and why, code exchanged or replayed)
+carries `authorizationRequestRef` instead: the first 12 characters of the unpadded base64url SHA-256 of the id. To follow a request,
+take the id from the consent page's URL and turn it into the ref, then search or filter the lines for it:
+
+```powershell
+$id = '<request id>'; [Convert]::ToBase64String([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($id))).TrimEnd('=').Replace('+','-').Replace('/','_').Substring(0,12)
+```
+
+Never put the id itself in a filter, a tab title or a reply; the ref is safe to show.
