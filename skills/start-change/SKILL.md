@@ -46,36 +46,54 @@ it does not replace judgment. `complete-change` is the back half.
 - **Acceptance has its own thread.** A separate thread owns the acceptance scenarios and their helpers. It is not the
   thread writing the implementation.
 
-## Small changes
+## Sizing a change
 
-Decide at the start, and say it out loud: "Small change: <why>" or "Normal change: <which test failed>". A change is
-**small** only when all of these hold:
+Score the change at the start, and say the score and its band out loud: "Small change (score 5): <the measures that
+scored>", "Normal change (score 10)" or "Big change (score 16)". Repo count alone is not size: in a project where every
+feature a user sees runs service, BFF, app, web, mobile and acceptance, a repo count trips on everything.
 
-- it touches **one capability** (one spec) and **at most 2 repos**, counting the acceptance repo;
-- it adds **no new component** and **no new UI screen**;
-- existing acceptance scenarios already cover the behaviour, or **one** scenario is added or changed;
-- it changes no contract that other repos consume beyond the 2, and needs no new decision between real alternatives.
+Score six measures, 0 to 3 each; D counts twice, so the most is 21:
 
-If any fails, it is a normal change. The user can override either way ("treat it as small" / "do it in full"); their word
-wins and you say what that changes. Re-check when a slice grows: a small change that stops meeting the test becomes normal,
-and you say so.
+| | Measures | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|---|
+| A | Design decisions with real alternatives, the user's included | none | 1 | 2-3 | 4+ |
+| B | Repos with real logic or UI (pass-through wiring, regenerated clients, event records and wordings count 0) | 0-1 | 2 | 3-4 | 5+ |
+| C | New things | none | a column or an event kind | a table or entity | a service or library |
+| D (x2) | Released behavior that changes meaning or breaks, as seen by another repo | none | 1 consumer | several | platform-wide |
+| E | What users see: the larger of UI surfaces counted per platform (1-2, 3-4, 5+) and acceptance scenarios added or changed (2-4, 5-9, 10+) | | | | |
+| G | Risk: one each for authorization, privacy, concurrency and data migration | none | 1 | 2 | 3+ |
+
+Two rules keep the score about what is new:
+
+- **What follows an established pattern counts less.** A product choice the user settles in one question is not a design
+  decision. Work an earlier design already laid out (a column it left room for) counts 0. A UI surface that extends an
+  existing component (a button gaining a state, a list reusing a grid, a field in an existing form) counts half. Events,
+  wordings and routing rules that copy an earlier change's shape score as a column or an event kind, not as design.
+- **A meaning change counts only where another repo can see it.** When every consumer reads it through the service that
+  changes, and that service keeps the old meaning at its boundary, it is contained and scores only what does show.
+
+Bands: **0-7 small, 8-13 normal, 14+ big.** Big means more care (decisions recorded in `design.md`, slices strictly in
+dependency order, a look for a split), not a split by itself. Splitting is a separate test: propose it only when the change
+holds two outcomes a user would value on their own (step 1). The user can override the band either way ("treat it as small"
+/ "do it in full"); their word wins, you say what that changes, and you note which measure was wrong so the score can be
+corrected. Re-score when a slice grows, and say when the band changes.
 
 A small change keeps every rule of this skill (one main thread, forked slices, one repo at a time, each slice released
 and smoke-tested) and trims the ceremony around them:
 
 - `proposal.md` is short (why, what changes, impact) with `tasks.md`; no `design.md` unless a real decision needs recording.
-- One or two slices; skip the size guide in step 1.
+- One or two slices; no split to look for in step 1.
 - Acceptance: when no scenario is added or changed, there is no draft and no draft review (name the scenarios that already
   cover it). When one is added or changed, draft it and get the user's review before any slice, as in step 3.
 - Step 5 still applies in full to any acceptance change made during implementation.
 
 ## Steps
 
-1. **Size it.** Read the proposal, design, delta specs and tasks. As a guide (not a rule), a change that needs more than
-   about 6 slices, or touches more than about 4 repos, is a candidate for splitting into separate OpenSpec changes, each
-   shippable and verifiable alone. If so, say so and propose the split with a reason, and let the user decide. Going on
-   as one change is fine when they say so, or when the pieces cannot ship apart. Say which of the split changes depend on
-   each other and which could run alongside each other.
+1. **Size it.** Read the proposal, design, delta specs and tasks, and score the change ("Sizing a change"). Whatever the
+   score, look for a split only where the change holds two or more outcomes a user would value on their own, each
+   shippable and verifiable alone; a big change with no such seam stays one change, with more care. If there is a split,
+   say so and propose it with a reason, and let the user decide. Say which of the split changes depend on each other and
+   which could run alongside each other.
 
 2. **Cut `tasks.md` into slices.** Group tasks by repo in dependency order (library or service before the BFF that
    consumes it, client before app, app before web and mobile). Each slice states: the repo, the tasks, a "done when" line
@@ -106,7 +124,7 @@ and smoke-tested) and trims the ceremony around them:
 
 ## Guardrails
 
-- The user's instruction wins on any of this, including the size guide in step 1: say what you are doing differently and
+- The user's instruction wins on any of this, including the score and split in step 1: say what you are doing differently and
   carry on.
 - A slice is released only when its own suites are green and its diff is reviewed, and never one that breaks a released
   consumer. A web or mobile slice also waits for the user's review and yes; other slices do not ask. The acceptance repo is not released by a slice.
