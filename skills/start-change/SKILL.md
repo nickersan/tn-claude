@@ -36,6 +36,8 @@ it does not replace judgment. `complete-change` is the back half.
   - **Smoke runs after every release.** A repo's own tests cannot see its wiring into the platform (deployment config,
     network policies, auth), so the project's smoke scenarios run against the release before the next slice starts:
     web for a service or BFF, every platform for a shared app package, only its own platform for one platform's front end.
+    A front end released last, with the final acceptance run next, needs none: that run includes the smoke scenarios
+    (`complete-change`, "Releasing a repo", step 5).
   - **The acceptance repo is released last**, by `complete-change`, so the nightly run never fails on scenarios for a
     feature still being built.
   - **Back ends release without asking; front ends wait for review.** A library, service, BFF or client/app package

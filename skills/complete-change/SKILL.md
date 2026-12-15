@@ -128,6 +128,10 @@ tests are then what it is released on, and the smoke run checks its wiring into 
    service or BFF, every platform for a shared app package, and only its own platform for one platform's front end (a web app's
    release runs no Android smoke, a mobile app's no web smoke). One release and one smoke run at a time (acceptance needs a quiet
    machine). A red smoke run stops the chain; triage it as in step 7 and fix it with another release, never by rolling back.
+   **Skip it for a front end released last**: a web or mobile release after which nothing else in the change is released
+   before the final acceptance run (step 6) runs no smoke of its own. Its pre-release run (step 1) already tested images built
+   from the same commits, nothing builds on it, and step 6 runs the smoke scenarios on every platform against the same release.
+   Say in the session that it is skipped and why.
 
 9. **Tear down and report.** Remove kept test environments and stop emulators or servers you started. Then report
    plainly: what changed in each repo and its version, which suites ran and their totals, anything not run or left open,
