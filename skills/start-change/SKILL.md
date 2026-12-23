@@ -35,11 +35,12 @@ it does not replace judgment. `complete-change` is the back half.
     acceptance; the review checks for one.
   - **Smoke runs after every release.** A repo's own tests cannot see its wiring into the platform (deployment config,
     network policies, auth), so the project's smoke scenarios run against the release before the next slice starts:
-    web for a service or BFF, every platform for a shared app package, only its own platform for one platform's front end.
-    A front end released last, with the final acceptance run next, needs none: that run includes the smoke scenarios
-    (`complete-change`, "Releasing a repo", step 5).
-  - **The acceptance repo is released last**, by `complete-change`, so the nightly run never fails on scenarios for a
-    feature still being built.
+    web for a service or BFF, every platform for a shared app package.
+    A front end needs none: it is released by `complete-change` with the acceptance repo, after the final acceptance run,
+    which includes the smoke scenarios (`complete-change`, "Releasing a repo", step 5).
+  - **The front ends and the acceptance repo are released last, together**, by `complete-change`, so the nightly run never
+    fails on scenarios for a feature still being built, nor on a released app whose scenarios are not out yet. A web or
+    mobile slice ends built, green and reviewed by the user, not released.
   - **Back ends release without asking; front ends wait for review.** A library, service, BFF or client/app package
     is released as soon as its suites are green and its diff is reviewed, without asking the user first. Web and mobile
     stop when built and green, for the user to review before release. This is standing: do not ask it at the start of

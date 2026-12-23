@@ -50,7 +50,10 @@ step 3 is never skipped. A project with no nightly run of its full suites says s
 4. **Every touched component repo is released.** `start-change` releases each slice as it is done (see "Releasing a
    repo"). Check that each touched repo's work is on `origin/main` and released, with its smoke run green. Anything not yet
    released (a fix from the review in step 3, or a change made without slices) is released now the same way, in
-   dependency order. The acceptance repo and the platform or spec repo are not released here; step 8 does them.
+   dependency order. The acceptance repo and the platform or spec repo are not released here; step 8 does them. Nor are the
+   user-facing front ends (web, mobile): they go out with the acceptance repo in step 8, on the code the final run passed, so the
+   nightly run never meets a released app with the old scenarios (it did, twice, when a front end was released and its scenarios
+   were pushed the next day). A project's release script may enforce this (OK AT's refuses such a front end).
 
 5. **Sync the specs and archive the change** (OpenSpec projects: the `openspec-archive-change` skill or `/opsx:archive`),
    before the final acceptance run, because an acceptance coverage check usually reads the main specs:
@@ -64,7 +67,9 @@ step 3 is never skipped. A project with no nightly run of its full suites says s
 6. **Run the change's acceptance scenarios on the final code**: the smoke scenarios and every scenario of the capabilities the change
    touched, or, for a change to one front end alone, its own scenarios and representative ones (see "A front-end change: own and
    representative scenarios"), on every platform the change can reach (one it reaches only through the back end runs only the smoke scenarios, and one it cannot reach at all, such as Android for a change to the web app alone, runs none; the project's finishing document says which repos reach each app), without the scenarios that take the environment down (outages run nightly), against the
-   released versions of every touched repo (images built from the released checkouts, or the released images). Note anything the run needs first (registry logins, a JDK, an emulator). Long runs
+   released versions of every touched back-end repo (images built from the released checkouts, or the released images) and the
+   front ends built from their final, reviewed checkouts, clean, which step 8 releases. The run is also each front end's pre-release
+   run ("Releasing a repo", step 1). Note anything the run needs first (registry logins, a JDK, an emulator). Long runs
    are normal: start early, let them finish, and do not stop or narrow one to finish sooner without the user saying so.
    Say plainly what ran and that the rest of the suites is left to the nightly run. Run the full suites only when the user asks.
 
@@ -90,13 +95,16 @@ step 3 is never skipped. A project with no nightly run of its full suites says s
      it, or tell the user what they need to do.
    Calling a failure pre-existing needs evidence that it fails the same way without the change. A fix to a component is
    released (see "Releasing a repo"), never rolled back. Rerun fixes with a subset or `--last-failed`, but finish with one
-   full run on the final released code.
+   full run on the final code.
 
-8. **Release what is left: the specs, Kustomize and acceptance.** Only when everything above is green. The components are
-   already released (step 4); push the platform or spec repo (the archived change, the synced specs, any inventory,
-   guidance or config changes), then align Kustomize and the acceptance suite with the released versions and image tags
-   and push them, through the project's release script as in "Releasing a repo" (a yes from the user for this release
-   too). The acceptance repo goes last, so the nightly run only meets the new scenarios once everything they test is out.
+8. **Release what is left: the specs, the front ends, Kustomize and acceptance.** Only when everything above is green. The back-end
+   components are already released (step 4); push the platform or spec repo (the archived change, the synced specs, any inventory,
+   guidance or config changes), then release the front ends and push Kustomize and the acceptance suite together, in one run of the
+   project's release script (OK AT: `release-chain.mjs okayat-web okayat-mobile okayat-acceptance`), as in "Releasing a repo" (the
+   user's yes for the front ends, and for this release). The front ends are released from the commits the final run passed on;
+   Kustomize and the acceptance suite are aligned with the released versions and image tags. The acceptance repo goes last, after the
+   front ends' CI, so the nightly run only meets the new scenarios once everything they test is out, and never meets a new app with
+   the old ones.
 
 ## Releasing a repo
 
@@ -128,10 +136,9 @@ tests are then what it is released on, and the smoke run checks its wiring into 
    service or BFF, every platform for a shared app package, and only its own platform for one platform's front end (a web app's
    release runs no Android smoke, a mobile app's no web smoke). One release and one smoke run at a time (acceptance needs a quiet
    machine). A red smoke run stops the chain; triage it as in step 7 and fix it with another release, never by rolling back.
-   **Skip it for a front end released last**: a web or mobile release after which nothing else in the change is released
-   before the final acceptance run (step 6) runs no smoke of its own. Its pre-release run (step 1) already tested images built
-   from the same commits, nothing builds on it, and step 6 runs the smoke scenarios on every platform against the same release.
-   Say in the session that it is skipped and why.
+   **Skip it for a front end released in step 8**, with the acceptance repo: it runs no smoke of its own. The final acceptance run
+   (step 6) already ran the smoke scenarios on every platform against images built from the same commits, and nothing builds on
+   it. Say in the session that it is skipped and why.
 
 9. **Tear down and report.** Remove kept test environments and stop emulators or servers you started. Then report
    plainly: what changed in each repo and its version, which suites ran and their totals, anything not run or left open,
@@ -141,9 +148,9 @@ tests are then what it is released on, and the smoke run checks its wiring into 
 
 - A component repo is released only when its own suites are green and its diff reviewed, in dependency order, compatible with
   every released consumer; a user-facing front end (web, mobile) also waits for the user's review and yes in the session
-  ("Releasing a repo", step 3). Its smoke run follows before
-  anything else is released. The specs, Kustomize and the acceptance repo are pushed only in step 8, once the acceptance run
-  is green.
+  ("Releasing a repo", step 3). A back end's smoke run follows before
+  anything else is released. The specs, the front ends, Kustomize and the acceptance repo are released only in step 8, once the
+  acceptance run is green; the front ends go out with the acceptance repo, never a night ahead of their scenarios.
 - A change that has not been reviewed against its spec and the standards (step 3) is not finished, however green the suites. A fix the
   review makes puts the suites, and the acceptance run, back to unrun for the code it touched.
 - Green means a suite ran in full on the final code and passed. A subset, an old run, or a rerun of only the failures is
