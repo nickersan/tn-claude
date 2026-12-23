@@ -33,9 +33,11 @@ it does not replace judgment. `complete-change` is the back half.
   - **The consumer drives the contract.** A provider's slice writes the contracts for what its consumer will call before
     the provider's code, so a released API is the one the next slice needs. A call with no contract is untested until
     acceptance; the review checks for one.
-  - **Smoke runs after every release.** A repo's own tests cannot see its wiring into the platform (deployment config,
-    network policies, auth), so the project's smoke scenarios run against the release before the next slice starts:
-    web for a service or BFF, every platform for a shared app package.
+  - **Smoke runs after a release that could break wiring.** A repo's own tests cannot see its wiring into the platform
+    (deployment config, network policies, auth), so the project's smoke scenarios run against the release before the next
+    slice starts: web for a service or BFF, every platform for a shared app package. An **additive** release skips it (the
+    user's rule since 2026-12-23; `complete-change`, "Releasing a repo", step 5 says what counts); the final acceptance run
+    covers it.
     A front end needs none: it is released by `complete-change` with the acceptance repo, after the final acceptance run,
     which includes the smoke scenarios (`complete-change`, "Releasing a repo", step 5).
   - **The front ends and the acceptance repo are released last, together**, by `complete-change`, so the nightly run never
@@ -113,7 +115,7 @@ and smoke-tested) and trims the ceremony around them:
    once (see "Shape of the work"). For each slice: fork, implement, run that repo's suites to green, report to the
    main thread, review the diff against the spec and standards (including that it breaks no released consumer, and that
    every call it makes or serves has a contract), release it (`complete-change`, "Releasing a repo"), run the smoke
-   scenarios against the release, then move on. Tick the tasks as they are verified. A red smoke run stops the chain: fix
+   scenarios against the release unless it is additive, then move on. Tick the tasks as they are verified. A red smoke run stops the chain: fix
    it with another release, never by rolling back or moving on.
 
 5. **Acceptance changes during implementation are called out.** Implementation may show that a scenario is wrong,

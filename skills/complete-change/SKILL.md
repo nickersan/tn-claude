@@ -136,6 +136,13 @@ tests are then what it is released on, and the smoke run checks its wiring into 
    service or BFF, every platform for a shared app package, and only its own platform for one platform's front end (a web app's
    release runs no Android smoke, a mobile app's no web smoke). One release and one smoke run at a time (acceptance needs a quiet
    machine). A red smoke run stops the chain; triage it as in step 7 and fix it with another release, never by rolling back.
+   **Skip it for an additive release** (the user's rule since 2026-12-23, after one small change spent an hour of its two on
+   per-release smoke runs): one that only adds behind contracts (a new endpoint, an optional field, a table or migration that only
+   adds, a new export with existing signatures kept) and touches none of its wiring or anything already shown. It is not additive,
+   and smoke runs, when the release changes deployment config, environment variables, network policies, auth or security
+   config, a dependency's major version, a startup or migration path existing data goes through, or behavior a released consumer
+   or user already sees (a changed default or wording counts). When unsure, run it. The final acceptance run (step 6) still
+   runs the smoke scenarios on every platform against the released code. Say in the session that it is skipped and why.
    **Skip it for a front end released in step 8**, with the acceptance repo: it runs no smoke of its own. The final acceptance run
    (step 6) already ran the smoke scenarios on every platform against images built from the same commits, and nothing builds on
    it. Say in the session that it is skipped and why.
@@ -148,8 +155,8 @@ tests are then what it is released on, and the smoke run checks its wiring into 
 
 - A component repo is released only when its own suites are green and its diff reviewed, in dependency order, compatible with
   every released consumer; a user-facing front end (web, mobile) also waits for the user's review and yes in the session
-  ("Releasing a repo", step 3). A back end's smoke run follows before
-  anything else is released. The specs, the front ends, Kustomize and the acceptance repo are released only in step 8, once the
+  ("Releasing a repo", step 3). A back end's smoke run, unless the release is additive ("Releasing a repo", step 5), follows
+  before anything else is released. The specs, the front ends, Kustomize and the acceptance repo are released only in step 8, once the
   acceptance run is green; the front ends go out with the acceptance repo, never a night ahead of their scenarios.
 - A change that has not been reviewed against its spec and the standards (step 3) is not finished, however green the suites. A fix the
   review makes puts the suites, and the acceptance run, back to unrun for the code it touched.
