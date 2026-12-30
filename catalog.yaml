@@ -150,9 +150,9 @@ capabilities:
     kind: service
     summary: >-
       Dispatch a message (e.g. an OTP) to an email address or phone number,
-      behind one send interface. Stub email/SMS channels only (log in the
-      clear, for manual testing) — a real provider is a separate, later
-      change, not yet requested.
+      behind one send interface. Email through Amazon SES, or a channel that
+      logs in the clear for local use and tests; each deployment names its
+      channel (from 1.4.0; no default). SMS has only the logging channel.
     repo: tn-notification-service
     api: POST /v1/actions/send-notification
     status: active
