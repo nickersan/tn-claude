@@ -80,8 +80,8 @@ real. It SHALL refuse phone numbers unless a channel is named for them.
 - **THEN** the request is refused and nothing is logged of the message
 
 ### Requirement: An email says who it is from and what it is about
-The system SHALL send an email from the deployment's sender and reply-to, with the caller's subject, or the deployment's default when none
-is given, and SHALL end it with the deployment's footer if there is one.
+The system SHALL send an email from the deployment's default sender, or the one the caller names, with that sender's reply-to, and with the
+caller's subject, or the deployment's default when none is given, and SHALL end it with that sender's footer if there is one.
 
 #### Scenario: An email with a subject
 - **WHEN** a caller sends an email with a subject
@@ -90,6 +90,31 @@ is given, and SHALL end it with the deployment's footer if there is one.
 #### Scenario: An email with no subject
 - **WHEN** a caller sends an email with no subject
 - **THEN** it has the default subject
+
+#### Scenario: An email from a named sender
+- **WHEN** a caller sends an email and names one of the deployment's senders
+- **THEN** the provider is given that sender, its reply-to and its footer, and nothing of the default sender's
+
+### Requirement: A caller sends only as a sender the deployment names
+The system SHALL take a sender by its name in the deployment's configuration, never as an address, and SHALL refuse a name the deployment
+does not have as the caller's error, sending nothing and logging neither the name nor anything else of the request. A caller that names none
+SHALL be given the default sender. A text message has no sender, and one that is given SHALL be ignored.
+
+#### Scenario: A sender the deployment does not have
+- **WHEN** a caller names a sender that is not configured, or gives an address
+- **THEN** the request is refused as invalid, nothing is sent, and one error line is logged with a reason and not the name
+
+#### Scenario: A named sender with no address
+- **WHEN** the service starts with the provider chosen and a named sender that has no address to send from
+- **THEN** it fails to start, naming the missing setting
+
+### Requirement: The logging channel shows the email that would be sent
+The email channel that logs instead of sending SHALL log the recipient and the text in the clear, as the email would have it, footer included,
+with who it is from, its reply-to and its subject as fields of their own, so that scripts and acceptance suites can read them.
+
+#### Scenario: An email is logged in place of being sent
+- **WHEN** an email is sent through the logging channel
+- **THEN** one line has the recipient, the text with its sender's footer, and the fields `from`, `replyTo` and `subject`
 
 ### Requirement: A slow provider does not hold the caller
 The system SHALL give up on the provider within a set time and report the failure.

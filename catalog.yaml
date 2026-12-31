@@ -157,6 +157,13 @@ capabilities:
     api: POST /v1/actions/send-notification
     status: active
     spec: openspec/specs/tn-notification-service/spec.md
+    requested_changes:
+      - by: okayat contact-us (2026-12-31)
+        summary: >-
+          Built, from 1.5.0. An email can be from one of several senders named in the deployment's configuration, each with its own from, reply-to and
+          footer: an optional `sender` in the request, a name and never an address. Without one it is from the default, so callers
+          don't change; a name the deployment doesn't have is a 400. The logging channel's line has the footer in its text, and `from`,
+          `replyTo` and `subject` as fields.
 
   - id: tn-service
     kind: library
