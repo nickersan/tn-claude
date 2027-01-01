@@ -59,7 +59,8 @@ capabilities:
       TTL in minutes). No notion of email/phone/identity — the caller decides what
       "owner" means. Limits generation per owner (429 over the limit) and wrong
       guesses per token (the token is invalidated at the limit), across every
-      instance. Suited to OTP-style login flows.
+      instance. Deletes expired tokens and old requests hourly (1.4.0), so an owner
+      is not kept. Suited to OTP-style login flows.
     repo: tn-temporary-token-service
     api: POST /v1/actions/generate-token, POST /v1/actions/verify-token, POST /v1/actions/check-expiry
     status: active
