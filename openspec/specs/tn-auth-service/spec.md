@@ -494,3 +494,20 @@ unpadded base64url SHA-256 of the request id. It SHALL NOT log the request id it
 #### Scenario: A request is followed in the logs by fingerprint
 - **WHEN** an authorization request is started and then approved or denied, and its code exchanged
 - **THEN** each of those log lines carries the same `authorizationRequestRef`, and none contains the request id
+
+### Requirement: A subject can be erased
+The system SHALL delete on request everything it holds about a subject: its sessions, its connected clients, its authorization codes and the
+authorization requests they were approved for. For ten minutes after, it SHALL refuse to start anything for that subject, keeping the subject's
+id for that long and no other purpose. Erasing SHALL be safe to repeat, and a subject never heard of SHALL be a success.
+
+#### Scenario: A subject is erased
+- **WHEN** a caller asks for a subject to be erased
+- **THEN** none of its refresh tokens or codes works, its clients are no longer listed, and nothing but its id for ten minutes is left
+
+#### Scenario: A sign-in under way as the subject is erased
+- **WHEN** a session is asked for within ten minutes of its subject being erased
+- **THEN** it is refused as a conflict and nothing is stored
+
+#### Scenario: Another subject is untouched
+- **WHEN** one subject is erased
+- **THEN** every other subject's sessions and clients work as before

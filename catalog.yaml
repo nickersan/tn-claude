@@ -117,9 +117,15 @@ capabilities:
       POST /v1/actions/start-authorization, GET /v1/authorization-requests/{id},
       POST /v1/actions/approve-authorization, POST /v1/actions/deny-authorization,
       POST /v1/actions/exchange-code, POST /v1/actions/list-clients, POST /v1/actions/revoke-client,
-      GET /v1/keys (JWKS)
+      POST /v1/actions/erase-subject, GET /v1/keys (JWKS)
     status: active
     spec: openspec/specs/tn-auth-service/spec.md
+    requested_changes:
+      - by: okayat erase-member (2027-01-01)
+        summary: >-
+          Built, from 1.11.0. `erase-subject` ({subject} -> 204) deletes everything held about a subject for good: sessions, connected
+          clients, authorization codes and the requests they were approved for. Its id is held for ten minutes more, in which nothing can be
+          started for it (409), so call it when the account goes, not when its deletion is asked for: that is `revoke-all-tokens`.
   - id: tn-user-service
     kind: service
     summary: >-
@@ -155,10 +161,15 @@ capabilities:
       logs in the clear for local use and tests; each deployment names its
       channel (from 1.4.0; no default). SMS has only the logging channel.
     repo: tn-notification-service
-    api: POST /v1/actions/send-notification
+    api: POST /v1/actions/send-notification, POST /v1/actions/forget-recipient
     status: active
     spec: openspec/specs/tn-notification-service/spec.md
     requested_changes:
+      - by: okayat erase-member (2027-01-01)
+        summary: >-
+          Built, from 1.6.0. `forget-recipient` ({emailAddress?, phoneNumber?} -> 204) takes an address off the provider's suppression list;
+          the service holds nothing of a recipient itself. 502 is worth trying again, 422 is not. Call it after the last email to the
+          address. With Amazon SES the role needs `ses:DeleteSuppressedDestination` on `*`.
       - by: okayat contact-us (2026-12-31)
         summary: >-
           Built, from 1.5.0. An email can be from one of several senders named in the deployment's configuration, each with its own from, reply-to and
@@ -251,8 +262,13 @@ capabilities:
     api: >-
       POST /v1/media?profile=&owner= (the picture as the body), POST /v1/media/uploads (a video, then PUT .../parts/{n} and
       POST .../actions/complete), GET /v1/media/{id}, GET /v1/media/{id}/content (ranges), GET /v1/media/{id}/poster,
-      DELETE /v1/media/{id}, POST /v1/media/{id}/actions/remove
+      DELETE /v1/media/{id}, POST /v1/media/{id}/actions/remove, GET /v1/media?owner=, POST /v1/actions/erase-owner
     requested_changes:
+      - by: okayat erase-member (2027-01-01)
+        summary: >-
+          Built, from 0.9.0. An owner's items are listed (`GET /v1/media?owner=`), and `erase-owner` ({ownerUserId, erase, keep} -> 204)
+          deletes those the caller says nothing uses and leaves the rest owned by nobody (0). An item in neither list stops the whole (409):
+          list them again. Nothing can be added for the owner for ten minutes after.
       - by: okayat report-pictures, review-reported-pictures and moderation (admin-console series, revised 2026-10-22)
         summary: >-
           Staff removal of an item: the bytes deleted, the record kept, and a removed item no longer served. Idempotent. Met

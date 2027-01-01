@@ -122,3 +122,20 @@ The system SHALL give up on the provider within a set time and report the failur
 #### Scenario: The provider does not answer
 - **WHEN** the provider takes longer than the time allowed
 - **THEN** the failure is reported to the caller
+
+### Requirement: A recipient can be forgotten
+The system SHALL take an email address off the provider's list of addresses not to send to, as it is given and in lower case, when a caller
+asks for its recipient to be forgotten by email address, phone number or both. An address not on the list SHALL be a success. It SHALL hold
+nothing of a recipient itself, and SHALL never log the address in the clear.
+
+#### Scenario: An address that bounced is forgotten
+- **WHEN** a caller asks for a recipient to be forgotten whose address is on the provider's list
+- **THEN** the address is no longer on it
+
+#### Scenario: The provider can't be used
+- **WHEN** the provider does not answer, or gives the service no permission
+- **THEN** the caller is told of a failure worth trying again
+
+#### Scenario: Nobody is named
+- **WHEN** a request has neither an email address nor a phone number, or one that is not valid
+- **THEN** it is refused as the caller's error

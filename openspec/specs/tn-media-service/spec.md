@@ -78,3 +78,27 @@ keep the record as removed. A video deleted or removed while being processed SHA
 #### Scenario: Removed while processing
 - **WHEN** staff remove a video while it is being made ready
 - **THEN** it stays removed and nothing of it is stored
+
+### Requirement: An owner's items can be listed
+The system SHALL list every item an owner has, used or not, ready or not.
+
+#### Scenario: An owner's items are listed
+- **WHEN** a caller lists the items of an owner
+- **THEN** each of theirs is given, and nobody else's
+
+### Requirement: An owner can be erased
+The system SHALL delete the items a caller names as erased, files included, and leave those it names as kept with nobody (0) as their owner. As
+it can't know where an item is used, it SHALL do nothing at all when the owner has an item in neither list. For ten minutes after, it SHALL refuse
+new items for that owner. Erasing SHALL be safe to repeat.
+
+#### Scenario: An owner is erased
+- **WHEN** a caller names every item of an owner's as erased or kept
+- **THEN** the erased ones are no longer served and their files are deleted, and the kept ones are served as before with no owner
+
+#### Scenario: An item added since it was listed
+- **WHEN** the owner has an item in neither list
+- **THEN** the request is refused as a conflict, and nothing is erased or changed
+
+#### Scenario: An upload under way as its owner is erased
+- **WHEN** an item is uploaded for an owner within ten minutes of their being erased
+- **THEN** it is refused, and nothing of it is stored
